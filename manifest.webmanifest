@@ -1,0 +1,16 @@
+{
+  "name": "今天吃什么？｜干饭签",
+  "short_name": "干饭签",
+  "description": "从百道人间烟火里抽一签，治好干饭选择困难！",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#efeee9",
+  "theme_color": "#efeee9",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23241c3a'/%3E%3Ccircle cx='64' cy='64' r='44' fill='%23fbf6ea' stroke='%23d9a94e' stroke-width='5'/%3E%3Ctext x='64' y='78' text-anchor='middle' font-size='54'%3E%F0%9F%8D%9A%3C/text%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}
