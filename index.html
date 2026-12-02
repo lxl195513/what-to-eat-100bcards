@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="tab-layout">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#efeee9" />
+  <title>今天吃什么？｜干饭签</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="fresh">
+  <div class="frame">
+    <!-- 顶部 Header -->
+    <header class="top-bar">
+      <div class="title-row">
+        <h1><span class="gold-text">今天</span>吃什么？</h1>
+      </div>
+      <p class="subtitle">从百道人间烟火里抽一签，治好干饭选择困难！</p>
+
+      <!-- 等级与经验槽（首次抽签后解锁） -->
+      <div class="level-bar" aria-label="干饭等级进度">
+        <span class="level-badge" id="level-label">Lv.1 干饭新人</span>
+        <button type="button" class="icon-circle-btn" id="btn-odds" title="稀有度与说明" aria-label="稀有度与说明">i</button>
+        <div class="exp-pips" id="exp-pips" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div>
+        <button type="button" class="level-chest" id="btn-chest" title="攒满 10 签开启豪华必吃签" aria-label="豪华宝箱" disabled>
+          <span class="chest-icon" aria-hidden="true">🎁</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主内容舞台 -->
+    <main class="stage-main">
+      <!-- Tab 1: 抽签主页 -->
+      <section class="tab-view active" id="view-draw" aria-label="抽签主页">
+        <!-- 紧凑筛选摘要条 -->
+        <div class="filter-strip">
+          <button type="button" class="filter-pill" id="btn-open-filter">
+            <span class="live-dot" id="filter-live-dot" aria-hidden="true"></span>
+            <span id="filter-summary-text">午餐 · 随缘</span>
+            <span class="filter-count" id="filter-count-text">0 道可选</span>
+            <span class="filter-caret" aria-hidden="true">▾</span>
+          </button>
+          <span class="filter-hint" id="filter-hint-text">已按当前时间自动选好「午餐」</span>
+        </div>
+
+        <!-- 盲袋/签筒舞台 -->
+        <div class="pack-stage" id="pack-stage">
+          <div class="pouch-wrap">
+            <div class="pouch" id="pouch" role="button" tabindex="0" aria-label="点击或向右滑动撕开干饭签">
+              <div class="pouch-seal" id="pouch-seal">
+                <span class="seal-teeth"></span>
+                <span class="seal-text">TEAR HERE · 向右滑或点击撕开</span>
+              </div>
+              <div class="pouch-body">
+                <div class="pouch-emblem">🍚</div>
+                <div class="pouch-title">干 饭 签</div>
+                <div class="pouch-sub" id="pouch-sub-text">天意难违 · 开袋即食</div>
+                <div class="pouch-stamp">吃</div>
+              </div>
+              <span class="pouch-badge" id="pouch-badge">∞</span>
+            </div>
+            <div class="pack-shadow"></div>
+          </div>
+          <p class="pack-tip" id="pack-tip">点击盲袋，或向右划开封口抽签</p>
+        </div>
+
+        <!-- 抽签结果单卡舞台 -->
+        <div class="result-stage hidden" id="result-stage">
+          <div class="card-wrap" id="card-wrap">
+            <article class="card" id="result-card" data-rarity="N">
+              <div class="edge"></div>
+              <div class="edge"></div>
+              <div class="edge"></div>
+              <div class="card-inner">
+                <div class="card-sheen" aria-hidden="true"></div>
+
+                <!-- 顶部肖像区 -->
+                <div class="portrait">
+                  <canvas id="dish-canvas" width="520" height="390" aria-hidden="true"></canvas>
+                  <span class="card-no" id="card-no">NO. 001</span>
+                  <span class="card-meal-badge" id="card-meal-badge">午餐</span>
+                  <button type="button" class="fav-btn" id="btn-fav" aria-pressed="false" aria-label="收藏这道菜" title="收藏">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- 菜名与核心参数 -->
+                <div class="record">
+                  <div class="record-head">
+                    <span class="rarity-pill" id="card-rarity">N</span>
+                    <h2 class="dish-name" id="card-name">黄焖鸡米饭</h2>
+                    <span class="dish-score" id="card-score" title="干饭推荐指数">88</span>
+                  </div>
+                  <div class="record-meta" id="card-meta">中式热食 · 约 15 分钟 · 人均 ¥22</div>
+
+                  <!-- 三栏风味指标 -->
+                  <div class="stats-grid" aria-label="菜品风味指标">
+                    <div class="stat-cell">
+                      <span class="stat-label">满足感</span>
+                      <span class="stat-val" id="stat-satisfy">92</span>
+                    </div>
+                    <div class="stat-cell">
+                      <span class="stat-label">出餐快</span>
+                      <span class="stat-val" id="stat-speed">86</span>
+                    </div>
+                    <div class="stat-cell">
+                      <span class="stat-label">性价比</span>
+                      <span class="stat-val" id="stat-value">85</span>
+                    </div>
+                  </div>
+                  <div class="satisfy-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="92">
+                    <div class="satisfy-fill" id="satisfy-fill"></div>
+                    <div class="satisfy-knob" id="satisfy-knob"></div>
+                  </div>
+                </div>
+
+                <!-- 一句话签文 -->
+                <blockquote class="quote-box" id="card-quote">
+                  酱汁浓郁拌米饭，热气腾腾一秒治愈打工魂。
+                </blockquote>
+
+                <!-- 今日宜忌条 -->
+                <div class="fortune-strip" id="card-fortune">
+                  <span><em class="ft-yi">宜</em> 专心干饭</span>
+                  <span><em class="ft-ji">忌</em> 反复纠结</span>
+                </div>
+
+                <!-- 胶囊标签区 -->
+                <div class="ability-row" id="card-tags"></div>
+              </div>
+            </article>
+          </div>
+
+          <!-- 卡外操作按钮区 -->
+          <div class="result-actions">
+            <div class="shared-save-bar hidden" id="shared-save-bar">
+              <span>来自饭搭子的定制私房菜</span>
+              <button type="button" class="chip-restore" id="btn-save-shared">+ 存入我的菜单</button>
+            </div>
+            <button type="button" class="btn-primary-dark" id="btn-reroll">再抽一签</button>
+            <div class="result-sub-actions">
+              <button type="button" class="btn-secondary-card" id="btn-accept">就吃它！🍚</button>
+              <button type="button" class="btn-secondary-card" id="btn-share">分享给饭搭子</button>
+              <button type="button" class="btn-secondary-card btn-danger-soft" id="btn-ban">拉黑换</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: 菜单图鉴 -->
+      <section class="tab-view" id="view-binder" aria-label="菜单图鉴">
+        <div class="section-head">
+          <h2>菜单图鉴 <span class="head-count" id="binder-count">0 / 0</span></h2>
+          <div class="head-line"></div>
+        </div>
+
+        <div class="binder-controls">
+          <div class="binder-top-row">
+            <div class="segmented" role="tablist" aria-label="图鉴范围">
+              <button type="button" class="seg-btn active" data-scope="all">全部</button>
+              <button type="button" class="seg-btn" data-scope="fav">已收藏</button>
+            </div>
+            <input
+              type="search"
+              id="binder-search"
+              class="binder-search"
+              placeholder="搜菜名或风味…"
+              aria-label="搜索菜名或风味"
+            />
+          </div>
+          <div class="meal-filter" role="group" aria-label="按时段筛选">
+            <button type="button" class="mf-chip active" data-m="ALL">全时段</button>
+            <button type="button" class="mf-chip" data-m="breakfast">早餐</button>
+            <button type="button" class="mf-chip" data-m="lunch">午餐</button>
+            <button type="button" class="mf-chip" data-m="dinner">晚餐</button>
+            <button type="button" class="mf-chip" data-m="supper">夜宵</button>
+          </div>
+          <div class="rarity-filter" role="group" aria-label="按稀有度筛选">
+            <button type="button" class="rf-chip active" data-r="ALL">全部稀有度</button>
+            <button type="button" class="rf-chip" data-r="N">N</button>
+            <button type="button" class="rf-chip" data-r="R">R</button>
+            <button type="button" class="rf-chip" data-r="SR">SR</button>
+            <button type="button" class="rf-chip" data-r="SSR">SSR</button>
+            <button type="button" class="rf-chip" data-r="UR">UR</button>
+          </div>
+        </div>
+
+        <div class="binder-grid" id="binder-grid"></div>
+      </section>
+
+      <!-- Tab 3: 我的（自定义菜单 & 黑名单 & 干饭记录） -->
+      <section class="tab-view" id="view-custom" aria-label="自定义菜单与干饭记录">
+        <div class="section-head">
+          <h2>自定义菜单 <span class="head-count" id="custom-count">0 道</span></h2>
+          <div class="head-line"></div>
+        </div>
+
+        <div class="paper-panel">
+          <form id="custom-form" novalidate>
+            <label class="field-label" for="custom-name">菜名或店名</label>
+            <input
+              type="text"
+              id="custom-name"
+              class="paper-input"
+              maxlength="40"
+              placeholder="比如：楼下猪脚饭（加卤蛋）"
+              autocomplete="off"
+            />
+
+            <div class="field-row-2">
+              <div>
+                <label class="field-label" for="custom-price">人均参考（可选）</label>
+                <input
+                  type="text"
+                  id="custom-price"
+                  class="paper-input"
+                  maxlength="12"
+                  placeholder="如：¥25"
+                  autocomplete="off"
+                />
+              </div>
+              <div>
+                <label class="field-label" for="custom-quote">推荐签文（可选）</label>
+                <input
+                  type="text"
+                  id="custom-quote"
+                  class="paper-input"
+                  maxlength="48"
+                  placeholder="如：老板给肉超大方"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="field-label">选个图标</div>
+            <div class="emoji-grid" id="emoji-grid" role="radiogroup" aria-label="菜品图标"></div>
+
+            <div class="field-label">什么时候能吃（可多选）</div>
+            <div class="check-pills" id="custom-meals">
+              <button type="button" class="check-pill" data-meal="breakfast">早餐</button>
+              <button type="button" class="check-pill" data-meal="lunch">午餐</button>
+              <button type="button" class="check-pill" data-meal="dinner">晚餐</button>
+              <button type="button" class="check-pill" data-meal="supper">夜宵</button>
+            </div>
+
+            <div class="field-label">口味标签（可多选）</div>
+            <div class="check-pills" id="custom-tastes">
+              <button type="button" class="check-pill" data-taste="spicy">想吃辣</button>
+              <button type="button" class="check-pill" data-taste="light">清淡点</button>
+              <button type="button" class="check-pill" data-taste="fast">快点吃</button>
+              <button type="button" class="check-pill" data-taste="treat">犒劳自己</button>
+              <button type="button" class="check-pill" data-taste="solo">一人食</button>
+            </div>
+
+            <p class="form-error" id="form-error" role="alert"></p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary-dark btn-sm" id="btn-submit-custom">+ 加入菜单</button>
+              <button type="button" class="btn-secondary-card btn-sm hidden" id="btn-cancel-edit">取消编辑</button>
+              <button type="button" class="btn-secondary-card btn-sm" id="btn-clear-custom" disabled>清空自定义</button>
+            </div>
+          </form>
+
+          <div class="custom-list-wrap">
+            <div class="custom-list-head">
+              <span class="muted-empty">点击菜名可修改</span>
+              <div class="custom-io-btns">
+                <button type="button" class="chip-restore" id="btn-export-custom">导出口令</button>
+                <button type="button" class="chip-restore" id="btn-import-custom">导入菜单</button>
+              </div>
+            </div>
+            <div class="custom-list" id="custom-list"></div>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top: 22px;">
+          <h2>最近干饭记录 <span class="head-count" id="history-count">0 条</span></h2>
+          <div class="head-line"></div>
+        </div>
+
+        <div class="paper-panel">
+          <div class="custom-list-head" style="margin-bottom: 8px;">
+            <span class="panel-desc" style="margin: 0;">点击「就吃它」自动记入，近两天吃过的会降低抽中权重。</span>
+            <button type="button" class="chip-restore" id="btn-clear-history" hidden>清空</button>
+          </div>
+          <div class="history-list" id="history-list"></div>
+        </div>
+
+        <div class="section-head" style="margin-top: 22px;">
+          <h2>黑名单 <span class="head-count" id="ban-count">0 道</span></h2>
+          <div class="head-line"></div>
+        </div>
+
+        <div class="paper-panel">
+          <p class="panel-desc">拉黑的菜不会再被抽中，点击可随时恢复参与抽签。</p>
+          <div class="ban-list" id="ban-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部共享悬浮 Dock -->
+    <div class="shared-dock">
+      <nav class="home-entries" aria-label="主导航">
+        <button type="button" class="dock-tab active" data-tab="draw">
+          <span class="dock-ico" aria-hidden="true">🎴</span>
+          <span>抽签</span>
+        </button>
+        <button type="button" class="dock-tab" data-tab="binder">
+          <span class="dock-ico" aria-hidden="true">📖</span>
+          <span>图鉴</span>
+        </button>
+        <button type="button" class="dock-tab" data-tab="custom">
+          <span class="dock-ico" aria-hidden="true">⚙️</span>
+          <span>我的</span>
+        </button>
+      </nav>
+      <footer class="dock-meta">
+        <div class="dock-meta-left">
+          <button type="button" class="meta-pill" id="btn-about">关于</button>
+          <button type="button" class="meta-pill" id="btn-sound" aria-pressed="true">🔊 音效</button>
+          <button type="button" class="meta-pill" id="btn-shake" hidden>摇一摇抽签</button>
+        </div>
+        <div class="dock-meta-right">
+          已抽 <strong id="total-draws">0</strong> 签
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 弹窗 1: 时段与口味筛选 -->
+  <dialog class="glass-dialog" id="dialog-filter" aria-labelledby="dlg-filter-title">
+    <div class="dialog-panel">
+      <div class="dialog-head">
+        <h3 id="dlg-filter-title">调整干饭条件</h3>
+        <button type="button" class="dialog-close" data-close="dialog-filter" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="dlg-section">
+        <div class="dlg-label">壹 · 什么时候吃</div>
+        <div class="meal-grid" id="filter-meals"></div>
+      </div>
+
+      <div class="dlg-section">
+        <div class="dlg-label">贰 · 今天想吃哪一口</div>
+        <div class="taste-grid" id="filter-tastes"></div>
+      </div>
+
+      <div class="dlg-footer">
+        <span class="dlg-pool-info" id="dlg-pool-info">当前共 0 道可选</span>
+        <button type="button" class="btn-primary-dark btn-sm" data-close="dialog-filter">选好了</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 弹窗 2: 稀有度几率与关于 -->
+  <dialog class="glass-dialog" id="dialog-info" aria-labelledby="dlg-info-title">
+    <div class="dialog-panel">
+      <div class="dialog-head">
+        <h3 id="dlg-info-title">干饭签 · 说明与几率</h3>
+        <button type="button" class="dialog-close" data-close="dialog-info" aria-label="关闭">✕</button>
+      </div>
+
+      <p class="dlg-copy">
+        每张干饭签按风味人气与惊喜感分为五档稀有度，连续抽满 <strong>10 签</strong> 可开启顶部 🎁 豪华宝箱，必出 <strong>SSR / UR</strong> 大餐！
+      </p>
+
+      <div class="odds-list">
+        <div class="odds-row"><span class="rarity-pill" data-r="N">N</span><span>日常刚需 · 闭眼不踩雷</span><strong>50%</strong></div>
+        <div class="odds-row"><span class="rarity-pill" data-r="R">R</span><span>地道风味 · 越吃越香</span><strong>30%</strong></div>
+        <div class="odds-row"><span class="rarity-pill" data-r="SR">SR</span><span>人气口碑 · 心情变好</span><strong>14%</strong></div>
+        <div class="odds-row"><span class="rarity-pill" data-r="SSR">SSR</span><span>硬核满足 · 仪式感拉满</span><strong>5%</strong></div>
+        <div class="odds-row"><span class="rarity-pill" data-r="UR">UR</span><span>天选大餐 · 今日欧皇</span><strong>1%</strong></div>
+      </div>
+
+      <p class="dlg-copy muted" style="margin-top: 12px;">
+        提示：在「图鉴」里可浏览或收藏所有菜品；在「我的」里可添加自己常去的店或恢复拉黑菜品。所有记录均保存在本地浏览器。
+      </p>
+    </div>
+  </dialog>
+
+  <!-- 弹窗 3: 单卡/标签详情 -->
+  <dialog class="glass-dialog" id="dialog-detail" aria-labelledby="dlg-detail-title">
+    <div class="dialog-panel" id="detail-panel-body">
+      <div class="dialog-head">
+        <h3 id="dlg-detail-title">详情</h3>
+        <button type="button" class="dialog-close" data-close="dialog-detail" aria-label="关闭">✕</button>
+      </div>
+      <div id="detail-content"></div>
+    </div>
+  </dialog>
+
+  <script src="./dishes.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
